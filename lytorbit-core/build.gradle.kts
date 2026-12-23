@@ -13,6 +13,8 @@ plugins {
 kotlin {
     sourceSets.commonMain.dependencies {
         api(project(":core:domain"))
-        implementation(project(":core:data"))
+        api(project(":core:utils"))
+        api(libs.kotlinx.coroutines.core)
     }
+    sourceSets.commonTest.dependencies { implementation(libs.kotlinx.coroutines.test) }
 }
