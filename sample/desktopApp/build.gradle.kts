@@ -15,6 +15,7 @@ plugins {
 dependencies {
     implementation(project(":sample:composeApp"))
     implementation(libs.compose.ui)
+    runtimeOnly(compose.desktop.currentOs)
     implementation(libs.kotlinx.coroutinesSwing)
 }
 
@@ -24,5 +25,6 @@ compose.desktop.application {
         targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
         packageName = "io.github.muhamadsyafii.lytorbit"
         packageVersion = "1.0.0"
+        modules("java.net.http", "jdk.crypto.ec")
     }
 }

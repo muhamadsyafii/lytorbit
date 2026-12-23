@@ -14,12 +14,12 @@ plugins {
 
 kotlin {
     js {
-        browser()
+        browser { commonWebpackConfig { outputFileName = "webApp.js" } }
         binaries.executable()
     }
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
-        browser()
+        browser { commonWebpackConfig { outputFileName = "webApp.js" } }
         binaries.executable()
     }
     sourceSets.commonMain.dependencies {
