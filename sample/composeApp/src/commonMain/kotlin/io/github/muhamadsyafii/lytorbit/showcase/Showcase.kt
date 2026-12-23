@@ -30,13 +30,15 @@ import io.github.muhamadsyafii.lytorbit.utils.GesturePhysicsUtils
 
 @Composable
 internal fun Showcase() {
-    var sceneIndex by rememberSaveable { mutableIntStateOf(0) }
+    var sceneIndex by rememberSaveable { mutableIntStateOf(Scene.Spin.ordinal) }
+    var spinProduct by rememberSaveable { mutableStateOf(SpinProduct.Drill.name) }
+    val product = SpinProduct.valueOf(spinProduct)
     var sourceIndex by rememberSaveable { mutableIntStateOf(0) }
     var tiltIndex by rememberSaveable { mutableIntStateOf(3) }
     var auto by rememberSaveable { mutableStateOf(false) }
     var gainIndex by rememberSaveable { mutableIntStateOf(1) }
     val shelf = rememberLytorbitRotationState()
-    val spin = rememberLytorbitRotationState()
+    val spin = key(product) { rememberLytorbitRotationState() }
     val shelfIndex by remember { derivedStateOf { GesturePhysicsUtils.frameIndex(shelf.degrees, products.size) } }
     val scene = Scene.entries[sceneIndex]
     val mode = MediaMode.entries[sourceIndex]
@@ -52,7 +54,7 @@ internal fun Showcase() {
                 HorizontalDivider(color = Rule)
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text(scene.title, fontSize = if (wide) 48.sp else 34.sp, lineHeight = if (wide) 56.sp else 40.sp,
+                        Text(if (scene == Scene.Spin) product.title else scene.title, fontSize = if (wide) 48.sp else 34.sp, lineHeight = if (wide) 56.sp else 40.sp,
                             color = Ink, fontFamily = FontFamily.Serif, fontWeight = FontWeight.Medium)
                         Text(scene.hint, color = Muted, fontSize = 15.sp)
                     }
@@ -63,7 +65,7 @@ internal fun Showcase() {
                 if (!wide) Choices(Scene.entries.map { it.tab }, sceneIndex) { sceneIndex = it }
 
                 val preview: @Composable () -> Unit = {
-                    StudioStage(scene, mode, shelf, spin, tiltIndex, gainIndex, auto,
+                    StudioStage(scene, product, mode, shelf, spin, tiltIndex, gainIndex, auto,
                         height = if (wide) 386.dp else 290.dp,
                         useBundle = { sourceIndex = MediaMode.Bundle.ordinal })
                 }
@@ -78,13 +80,31 @@ internal fun Showcase() {
                         Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = Ink)
                         HorizontalDivider(color = Rule)
                         if (scene == Scene.Spin) {
-                            Caption("FRAME SOURCE")
-                            Choices(MediaMode.entries.map { it.label }, sourceIndex) { sourceIndex = it }
-                            Text(when (mode) {
-                                MediaMode.Bundle -> "18 individual images packaged with the app."
-                                MediaMode.Url -> "18 images streamed from GitHub. Requires internet."
-                                MediaMode.Sheet -> "18 cells sliced from one bundled 6 × 3 atlas."
-                            }, color = Muted, fontSize = 13.sp)
+                            Caption("PRODUCT")
+                            Choices(SpinProduct.entries.map { it.label }, product.ordinal) {
+                                spinProduct = SpinProduct.entries[it].name
+                            }
+                            if (product == SpinProduct.Drill) {
+                                Text("36 photographs · 10° between views · available offline",
+                                    color = Muted, fontSize = 13.sp)
+                                Caption("JUMP TO ANGLE")
+                                val angle by remember(spin) { derivedStateOf {
+                                    GesturePhysicsUtils.frameIndex(spin.degrees, 36)
+                                } }
+                                Choices(listOf("0°", "90°", "180°", "270°"),
+                                    selected = if (angle % 9 == 0) angle / 9 else -1) {
+                                    auto = false
+                                    spin.rotateTo(it * 90.0)
+                                }
+                            } else {
+                                Caption("FRAME SOURCE")
+                                Choices(MediaMode.entries.map { it.label }, sourceIndex) { sourceIndex = it }
+                                Text(when (mode) {
+                                    MediaMode.Bundle -> "18 individual images packaged with the app."
+                                    MediaMode.Url -> "18 images streamed from GitHub. Requires internet."
+                                    MediaMode.Sheet -> "18 cells sliced from one bundled 6 × 3 atlas."
+                                }, color = Muted, fontSize = 13.sp)
+                            }
                             Row(Modifier.fillMaxWidth().toggleable(auto, role = Role.Switch) { auto = it },
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Text("Auto-rotate", Modifier.weight(1f), color = Ink)

@@ -24,6 +24,14 @@
 | 🔄 **360° turntable** | Ordered views of one product, or one sprite sheet | A product that follows a horizontal drag. Enable auto-rotation for an unattended display. |
 | 🖼️ **Parallax card** | A single product image | A card that tilts under a finger or with supported device motion. The turntable selects this mode automatically for one frame. |
 
+### Try a photographed product on Android
+
+Run the **sample.androidApp** application module in Android Studio, or install the debug sample on a connected device with `./gradlew :sample:androidApp:installDebug` and open **Lytorbit**. The sample opens on **Turntable → Cordless drill**. Swipe across the drill to inspect its sides, tap a quarter-turn angle, or enable **Auto-rotate**. All 36 photographs are bundled in the APK, so this example works offline.
+
+[![Side view of the Bosch cordless drill](sample/composeApp/src/commonMain/composeResources/files/studio/drill/00.webp)](sample/composeApp/src/commonMain/kotlin/io/github/muhamadsyafii/lytorbit/showcase/Catalog.kt)
+
+The Android app and web showcase both use the same `Lytorbit360Turntable` with ordered resource keys. Each photograph covers a 10° step. Photos by Karldmartini, adapted under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Original spin photography](https://commons.wikimedia.org/wiki/File:BOSCH_PSR_14,4_cordless_drill.gif).
+
 ### One mug, eighteen angles
 
 | What you supply | What the shopper can explore |
