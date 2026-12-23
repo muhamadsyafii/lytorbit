@@ -14,7 +14,16 @@ plugins {
 kotlin {
     sourceSets.commonMain.dependencies {
         api(project(":lytorbit-core"))
-        implementation(libs.compose.runtime)
-        implementation(libs.compose.ui)
+        api(libs.compose.runtime)
+        api(libs.compose.ui)
+        api(libs.compose.foundation)
+        implementation(libs.coil.compose)
+        implementation(libs.coil.network)
+        implementation(libs.lifecycle.compose)
     }
+    sourceSets.androidMain.dependencies { implementation(libs.ktor.android) }
+    sourceSets.jvmMain.dependencies { implementation(libs.ktor.desktop) }
+    sourceSets.jvmTest.dependencies { runtimeOnly(compose.desktop.currentOs) }
+    sourceSets.iosMain.dependencies { implementation(libs.ktor.apple) }
+    sourceSets.webMain.dependencies { implementation(libs.ktor.browser) }
 }

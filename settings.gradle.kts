@@ -42,3 +42,6 @@ include(":core:domain", ":core:utils", ":core:data")
 include(":lytorbit-core", ":lytorbit-compose")
 project(":lytorbit-compose").projectDir = file("ui/compose")
 include(":sample:composeApp", ":sample:androidApp", ":sample:desktopApp", ":sample:webApp")
+
+include(":lytorbit-android-xml")
+project(":lytorbit-android-xml").projectDir = file("ui/android-xml")
