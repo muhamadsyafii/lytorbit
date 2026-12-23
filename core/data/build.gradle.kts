@@ -7,7 +7,6 @@
 
 plugins {
     id("lytorbit.kmp-library")
-    id("lytorbit.publishing")
 }
 
 kotlin {
