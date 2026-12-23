@@ -13,7 +13,7 @@ import io.github.muhamadsyafii.lytorbit.domain.ProductMediaSource
 
 internal enum class Scene(val tab: String, val title: String, val hint: String) {
     Shelf("Carousel", "Café counter", "Drag the shelf to bring a product into focus."),
-    Spin("Turntable", "Forest stoneware", "Inspect the ceramic mug from every angle."),
+    Spin("Turntable", "Product turntable", "Drag horizontally to inspect every side."),
     Tilt("Parallax", "Tasting notes", "Drag the card or tilt a supported device.")
 }
 
@@ -28,7 +28,17 @@ internal val products = listOf(
     Product("Pearl milk tea", "TEA BAR", "tea.png", Color(0xFFD6C6DF)),
 )
 
-internal const val frameCount = 18
+internal enum class SpinProduct(val label: String, val title: String) {
+    Drill("Cordless drill", "Bosch PSR 14,4"),
+    Mug("Ceramic mug", "Forest stoneware");
+
+    fun media(mode: MediaMode): ProductMediaSource = when (this) {
+        Drill -> ProductMediaSource.DrawableResource(List(36) { "drill/${filename(it)}.webp" })
+        Mug -> mode.mug()
+    }
+}
+
+private const val mugFrames = 18
 private const val remoteFrames = "https://raw.githubusercontent.com/ahmettasdemirusa/spin360/047906f3f4be745162dbf531f319d7f34284218e/demo/frames/forest"
 private fun filename(index: Int) = index.toString().padStart(2, '0')
 
@@ -36,8 +46,8 @@ internal enum class MediaMode(val label: String) {
     Bundle("Bundle"), Url("URL"), Sheet("Sprite sheet");
 
     fun mug(): ProductMediaSource = when (this) {
-        Bundle -> ProductMediaSource.DrawableResource(List(frameCount) { "mug_${filename(it)}.webp" })
-        Url -> ProductMediaSource.ImageUrls(List(frameCount) { "$remoteFrames/${filename(it * 2)}.webp" })
+        Bundle -> ProductMediaSource.DrawableResource(List(mugFrames) { "mug_${filename(it)}.webp" })
+        Url -> ProductMediaSource.ImageUrls(List(mugFrames) { "$remoteFrames/${filename(it * 2)}.webp" })
         Sheet -> ProductMediaSource.SpriteSheet(ImageSource.Resource("mug_sheet.webp"), 3, 6)
     }
 }

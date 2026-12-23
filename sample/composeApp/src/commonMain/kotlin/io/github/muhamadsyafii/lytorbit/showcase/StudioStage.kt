@@ -29,16 +29,18 @@ import io.github.muhamadsyafii.lytorbit.utils.GesturePhysicsUtils
 
 @Composable
 internal fun StudioStage(
-    scene: Scene, mode: MediaMode, shelf: LytorbitRotationState, spin: LytorbitRotationState,
+    scene: Scene, spinProduct: SpinProduct, mode: MediaMode, shelf: LytorbitRotationState, spin: LytorbitRotationState,
     tiltIndex: Int, gainIndex: Int, auto: Boolean, height: Dp, useBundle: () -> Unit,
 ) {
     val loader = rememberCoilFrameLoader { name -> Res.readBytes("files/studio/$name") }
     val engine = rememberLytorbitFrameEngine(loader, config = FrameEngineConfig(
         cacheBytes = 8L * 1024 * 1024, maxFrameBytes = 3L * 1024 * 1024, maxCachedFrames = 8,
         windowRadius = 2, parallelism = 2))
+    val media = remember(spinProduct, mode) { spinProduct.media(mode) }
+    val photoStage = scene == Scene.Spin && spinProduct == SpinProduct.Drill
     Column(Modifier.fillMaxWidth().clip(Round).background(Ink)) {
-        Box(Modifier.fillMaxWidth().height(height), contentAlignment = Alignment.Center) {
-            StageBackdrop()
+        Box(Modifier.fillMaxWidth().height(height).background(if (photoStage) Color.White else Ink), contentAlignment = Alignment.Center) {
+            if (!photoStage) StageBackdrop()
             when (scene) {
                 Scene.Shelf -> Lytorbit3DCarousel(products.size, Modifier.fillMaxSize(), shelf) { index ->
                     val product = products[index]
@@ -50,19 +52,18 @@ internal fun StudioStage(
                             fontFamily = FontFamily.Serif)
                     }
                 }
-                Scene.Spin -> key(mode) {
-                    val media = remember(mode) { mode.mug() }
+                Scene.Spin -> key(media) {
                     var retry by remember { mutableIntStateOf(0) }
                     Box(Modifier.size(height - 36.dp).clip(Round), contentAlignment = Alignment.Center) {
                         val gain = when (gainIndex) { 0 -> 0.5; 2 -> 2.0; else -> 1.0 }
                         var adjusting by remember(gain) { mutableStateOf(false) }
                         var ready by remember(retry) { mutableStateOf(false) }
                         key(retry) {
-                            Lytorbit360Turntable(media, "Forest green ceramic mug", Modifier.fillMaxSize(), spin,
+                            Lytorbit360Turntable(media, spinProduct.title, Modifier.fillMaxSize(), spin,
                                 autoRotateDegreesPerSecond = if (auto && !adjusting) 40.0 else 0.0,
                                 engine = engine, placeholder = { state ->
                                     LoadStatus(state, retry = { retry++ },
-                                        useBundle = if (mode == MediaMode.Url) useBundle else null)
+                                        useBundle = if (spinProduct == SpinProduct.Mug && mode == MediaMode.Url) useBundle else null)
                                 }, annotation = { SideEffect { ready = true } })
                         }
                         if (ready && gain != 1.0) {
@@ -85,10 +86,10 @@ internal fun StudioStage(
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             val text = when (scene) { Scene.Shelf -> "PERSPECTIVE"; Scene.Spin -> "TURNTABLE"; Scene.Tilt -> "PARALLAX" }
             Caption(text, Acid)
-            val position by remember(scene, tiltIndex) { derivedStateOf {
+            val position by remember(scene, tiltIndex, media, spin) { derivedStateOf {
                 when (scene) {
                     Scene.Shelf -> "${GesturePhysicsUtils.frameIndex(shelf.degrees, products.size) + 1} / ${products.size}"
-                    Scene.Spin -> "${GesturePhysicsUtils.frameIndex(spin.degrees, frameCount) + 1} / $frameCount"
+                    Scene.Spin -> "${GesturePhysicsUtils.frameIndex(spin.degrees, media.frameCount) + 1} / ${media.frameCount}"
                     Scene.Tilt -> "Single image"
                 }
             } }

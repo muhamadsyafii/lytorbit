@@ -47,3 +47,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Bosch PSR 14,4 cordless drill — spin photographs by Karldmartini (2018).
+Original: https://commons.wikimedia.org/wiki/File:BOSCH_PSR_14,4_cordless_drill.gif
+License for the original photographs and the derived drill/*.webp images:
+Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/
+The sample uses the horizontal rotation from the original sequence (frames
+36–71, counting from zero), extracted as 36 separate WebP images.
