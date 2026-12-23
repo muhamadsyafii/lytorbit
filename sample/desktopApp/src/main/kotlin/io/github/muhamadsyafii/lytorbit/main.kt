@@ -7,13 +7,16 @@
 
 package io.github.muhamadsyafii.lytorbit
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.rememberWindowState
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
-        title = "Lytorbit",
+        title = "Lytorbit · Sample studio",
+        state = rememberWindowState(width = 1100.dp, height = 740.dp),
     ) {
         App()
     }
