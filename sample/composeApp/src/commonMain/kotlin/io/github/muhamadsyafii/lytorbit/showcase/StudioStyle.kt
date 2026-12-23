@@ -7,6 +7,7 @@
 
 package io.github.muhamadsyafii.lytorbit.showcase
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -23,12 +24,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.muhamadsyafii.lytorbit.lytorbitAppIcon
 
 internal val Ink = Color(0xFF202D26)
 internal val Paper = Color(0xFFF7F7F1)
@@ -40,13 +41,7 @@ internal val Round = RoundedCornerShape(16.dp)
 @Composable
 internal fun StudioHeader() {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Canvas(Modifier.size(38.dp).background(Ink, RoundedCornerShape(12.dp)).padding(5.dp)) {
-            rotate(-36f) {
-                drawOval(Acid, Offset(0f, size.height * .28f), Size(size.width, size.height * .44f),
-                    style = Stroke(1.8.dp.toPx()))
-                drawCircle(Acid, 3.dp.toPx(), Offset(size.width * .77f, size.height * .31f))
-            }
-        }
+        Image(painter = lytorbitAppIcon(), contentDescription = null, modifier = Modifier.size(38.dp))
         Text("Lytorbit", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = Ink)
         Box(Modifier.height(18.dp).width(1.dp).background(Rule))
         Text("Sample studio", color = Muted, fontSize = 14.sp)

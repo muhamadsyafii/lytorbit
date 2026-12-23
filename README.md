@@ -1,54 +1,85 @@
-# Lytorbit
+<p align="center">
+  <a href="logo/logo_github.png"><img src="logo/logo_github_readme.png" width="224" alt="Lytorbit — 3D Rendering Library"></a>
+</p>
 
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.muhamadsyafii/lytorbit-compose?label=Maven%20Central)](https://central.sonatype.com/artifact/io.github.muhamadsyafii/lytorbit-compose)
-![Platforms](https://img.shields.io/badge/platforms-Android%20%7C%20iOS%20%7C%20Desktop%20%7C%20Web-28595a)
-![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7151c9)
-![Compose Multiplatform](https://img.shields.io/badge/Compose%20Multiplatform-1.12.2-3978c9)
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+<h1 align="center">Lytorbit</h1>
+<p align="center"><strong>Turn product photos into a shelf you can browse, a product you can spin, or a card you can tilt.</strong></p>
 
-**Lightyear + Orbit.** Give a café menu depth, turn a ceramic mug through 360°, or let a single product photo tilt under a fingertip. Lytorbit renders ordinary images on the client with Kotlin and Compose Multiplatform. Bundled images work offline. For remote images, the app contacts the CDN or service you choose. There is no Lytorbit backend.
+<p align="center">
+  <img alt="Kotlin Multiplatform" src="https://img.shields.io/badge/Kotlin-Multiplatform-7652BC?logo=kotlin&amp;logoColor=white">
+  <img alt="Compose Multiplatform" src="https://img.shields.io/badge/Compose-Multiplatform-225B55?logo=jetpackcompose&amp;logoColor=white">
+  <a href="https://github.com/muhamadsyafii/lytorbit/releases"><img alt="Release status — preview" src="https://img.shields.io/badge/release-preview-705290"></a>
+  <a href="LICENSE"><img alt="Apache License 2.0" src="https://img.shields.io/badge/license-Apache_2.0-425C70"></a>
+</p>
 
-| Viewer | What to supply | What the shopper can do |
+<p align="center">
+  <a href="#installation">Installation</a> · <a href="#first-viewer">First viewer</a> · <a href="#product-shelf">Product shelf</a> · <a href="#image-sources">Image sources</a> · <a href="#viewer-controls">Viewer controls</a> · <a href="#android-xml">Android XML</a>
+</p>
+
+**Lytorbit** (*Lightyear + Orbit*) is a Kotlin Multiplatform library for interactive product displays on Android, iOS, desktop, and the web. It draws the experience on the shopper’s device. A café can ship an offline menu in its app, while a storefront can stream a product’s angles directly from its own CDN.
+
+| Pick a viewer | What you give it | What the shopper sees |
 | --- | --- | --- |
-| 3D perspective carousel | A composable card for each product | Drag through the shelf, fling, and settle on an item |
-| 360° turntable | Ordered frames or a row-major sprite sheet | Drag or auto-rotate through the angles. Attach annotations to the displayed angle |
-| 2.5D parallax | One image | Tilt with a drag or supported device motion |
+| 🛒 **Perspective carousel** | One Compose card per product | A shelf with depth and shadow. A swipe moves through the products and settles on a card. |
+| 🔄 **360° turntable** | Ordered views of one product, or one sprite sheet | A product that follows a horizontal drag. Enable auto-rotation for an unattended display. |
+| 🖼️ **Parallax card** | A single product image | A card that tilts under a finger or with supported device motion. The turntable selects this mode automatically for one frame. |
 
-**Try it.** Run `./gradlew :sample:webApp:wasmJsBrowserDevelopmentRun`, then open the local URL printed by Gradle. Select **Turntable → Sprite sheet** and enable auto-rotation to see how the cells in this atlas become a single rotating product.
+### One mug, eighteen angles
 
-[![Three rows of six views of the same stoneware mug](sample/composeApp/src/commonMain/composeResources/files/studio/mug_sheet.webp)](sample/composeApp/src/commonMain/kotlin/io/github/muhamadsyafii/lytorbit/showcase/StudioStage.kt)
+| What you supply | What the shopper can explore |
+| :---: | :---: |
+| <img src="sample/composeApp/src/commonMain/composeResources/files/studio/mug_sheet.webp" width="340" alt="The same mug photographed at eighteen angles, arranged in three rows of six"> | <img src="docs/media/mug-turntable.gif" width="180" alt="Animated preview of the stoneware mug rotating through the eighteen angles"> |
+| One **3 × 6** sheet, in rotation order | One continuous turn, with the handle visible from either side |
 
-<!-- Space for a recorded carousel and turntable demo. -->
+The [sample showcase](sample/composeApp/src/commonMain/kotlin/io/github/muhamadsyafii/lytorbit/showcase) uses these same images. Its turntable lets you switch between bundled frames, remote URLs, and the sheet while keeping the product and gestures the same.
 
-## Install
+## Installation
 
-### From this checkout
+**Release status:** Lytorbit is in preview. The first Maven Central release is pending. Android and desktop JVM projects can request a preview build from JitPack using the pinned GitHub revision below. For iOS, JS, and Web/Wasm, follow [GitHub Releases](https://github.com/muhamadsyafii/lytorbit/releases) for the first public multiplatform dependency.
 
-Run `./gradlew publishToMavenLocal`. The development version is `0.1.0-SNAPSHOT`. In the **consuming** project's `settings.gradle.kts`, add the following repositories. Google Maven supplies AndroidX dependencies.
+**1. Add the repository** to the consuming app’s `settings.gradle.kts`.
 
 ```kotlin
 dependencyResolutionManagement {
     repositories {
-        mavenLocal { content { includeGroup("io.github.muhamadsyafii") } }
         google()
         mavenCentral()
+        maven("https://jitpack.io") {
+            content { includeGroup("com.github.muhamadsyafii.lytorbit") }
+        }
     }
 }
 ```
 
-For a public release, use the version shown on the Maven Central badge and remove the `mavenLocal` line. Add these entries to the consumer's `gradle/libs.versions.toml`.
+**2. Add the viewer** to the module that owns your UI. For an Android Compose app or a Kotlin/JVM desktop app, put this in `build.gradle.kts`.
 
-```toml
-[versions]
-lytorbit = "0.1.0-SNAPSHOT"
-
-[libraries]
-lytorbit-core = { module = "io.github.muhamadsyafii:lytorbit-core", version.ref = "lytorbit" }
-lytorbit-compose = { module = "io.github.muhamadsyafii:lytorbit-compose", version.ref = "lytorbit" }
-lytorbit-xml = { module = "io.github.muhamadsyafii:lytorbit-android-xml", version.ref = "lytorbit" }
+```kotlin
+dependencies {
+    implementation("com.github.muhamadsyafii.lytorbit:lytorbit-compose:2e11772312")
+}
 ```
 
-In an existing Compose Multiplatform module, add the viewer to `commonMain`. Gradle selects the Android, iOS arm64 (device or simulator), desktop JVM, JS, or Wasm/JS variant. For a headless client, use `libs.lytorbit.core` as the dependency instead.
+For a Compose Multiplatform module targeting **Android and desktop JVM**, place that same `implementation(...)` inside `kotlin { sourceSets.commonMain.dependencies { … } }`. The version pins the [preview revision](https://github.com/muhamadsyafii/lytorbit/commit/2e11772312ffd4dbdd2b16183e0ea5cd42e7279a). JitPack builds revisions on demand.
+
+| Module | Choose it when… |
+| --- | --- |
+| `lytorbit-compose` | You want the carousel, turntable, parallax, or hotspots. The frame engine and default Coil 3 loader are included. |
+| `lytorbit-android-xml` | You inflate Android layouts and want a viewer you can bind from a Fragment or Activity. Includes the Compose module. |
+| `lytorbit-core` | You render your own UI and only need media contracts, frame selection, preloading, and caching. |
+
+<details>
+<summary>Maven Central coordinates for the first stable release</summary>
+
+Once a release appears on Maven Central, keep `google()` and `mavenCentral()` in your repositories and use the release version in your version catalog. The following entry shows the public coordinate for all Compose targets, including iOS arm64 devices and simulators.
+
+```toml
+# gradle/libs.versions.toml
+[versions]
+lytorbit = "<released-version>"
+
+[libraries]
+lytorbit-compose = { module = "io.github.muhamadsyafii:lytorbit-compose", version.ref = "lytorbit" }
+```
 
 ```kotlin
 kotlin {
@@ -58,183 +89,237 @@ kotlin {
 }
 ```
 
-In an Android app (minimum SDK 24), add `implementation(libs.lytorbit.compose)` to `dependencies` for Compose, or `implementation(libs.lytorbit.xml)` for an XML layout. The XML wrapper brings in the viewer and core transitively. If loading HTTPS images, declare `android.permission.INTERNET` in the app manifest. For browser clients, configure your image host to allow cross-origin reads.
+</details>
 
-### From JitPack for Android or JVM
+Android requires **API 24+**. If the app loads remote images, declare `android.permission.INTERNET` in its manifest. For browser deployments, the image host must allow cross-origin reads. Bundled media works offline on every target.
 
-Once the desired revision containing the publishing configuration is on GitHub, add this repository alongside `google()` and `mavenCentral()` in the consuming project's settings. Pin the tag or commit you intend to test. Use `main-SNAPSHOT` to follow the branch.
+## First viewer
 
-```kotlin
-maven("https://jitpack.io") {
-    content { includeGroup("com.github.muhamadsyafii.lytorbit") }
-}
-```
-
-```kotlin
-dependencies {
-    implementation("com.github.muhamadsyafii.lytorbit:lytorbit-compose:main-SNAPSHOT")
-}
-```
-
-The [JitPack build](jitpack.yml) installs the KMP root metadata, Android and JVM variants, and the XML AAR. Use Maven Central or a full local publication for Apple and web targets.
-
-## Build a product showcase
-
-For the bundled examples, enable the Compose Multiplatform resources plugin (`org.jetbrains.compose`) and add `implementation("org.jetbrains.compose.components:components-resources:1.12.2")` in `commonMain.dependencies`. The following Kotlin examples belong in a Compose UI module. They use these imports. The bundle examples also use the consuming app's **own generated** Compose Resources `Res` class.
+Start with a product detail screen that already has a list of image URLs. Pass a **nonempty list of views of the same product**, in rotation order, with the front first. This complete composable handles drag, decoding, and the single-image fallback.
 
 ```kotlin
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.graphics.painter.Painter
-import io.github.muhamadsyafii.lytorbit.compose.*
-import io.github.muhamadsyafii.lytorbit.domain.*
+import io.github.muhamadsyafii.lytorbit.compose.Lytorbit360Turntable
+import io.github.muhamadsyafii.lytorbit.domain.ProductMediaSource
+
+@Composable
+fun ProductViewer(name: String, imageUrls: List<String>) {
+    if (imageUrls.isEmpty()) return
+    val media = remember(imageUrls) { ProductMediaSource.ImageUrls(imageUrls) }
+
+    Lytorbit360Turntable(
+        media = media,
+        contentDescription = name,
+        autoRotateDegreesPerSecond = 24.0,
+    )
+}
 ```
 
-### 1. Put four products on a 3D shelf
+At **24° per second**, a full turn takes 15 seconds of uninterrupted auto-rotation. Omit the speed for drag-only interaction. With **one URL**, the same call displays a tilting photo. Keep the camera, lighting, framing, and direction of rotation consistent across the sequence so the product stays in place under the shopper’s finger.
 
-Copy the four sample PNGs to `src/commonMain/composeResources/files/studio/`. Import your generated `Res` and let Coil resolve each bundle key through Compose Resources. The item slot accepts any composable, so prices and labels can use your app's typography.
+## Product shelf
+
+A carousel slot is an ordinary composable. This café shelf supplies four bundled images and a readable label for each product. You can put your own price, availability, or tap target in the same slot.
+
+<img src="sample/composeApp/src/commonMain/composeResources/files/studio/burger.png" width="52" alt="Burger"> <img src="sample/composeApp/src/commonMain/composeResources/files/studio/coffee.png" width="52" alt="Coffee"> <img src="sample/composeApp/src/commonMain/composeResources/files/studio/salad.png" width="52" alt="Salad"> <img src="sample/composeApp/src/commonMain/composeResources/files/studio/tea.png" width="52" alt="Milk tea">
+
+Place the [four sample PNGs](sample/composeApp/src/commonMain/composeResources/files/studio) under `src/commonMain/composeResources/files/menu/`. Use Compose Resources in your UI module and import **your app’s generated `Res` class**. The examples below use the following imports as needed.
+
+<details>
+<summary>Show Kotlin imports</summary>
+
+```kotlin
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.painter.Painter
+import io.github.muhamadsyafii.lytorbit.compose.*
+import io.github.muhamadsyafii.lytorbit.core.FrameEngineConfig
+import io.github.muhamadsyafii.lytorbit.core.FrameState
+import io.github.muhamadsyafii.lytorbit.domain.*
+// Also import Res from your app's generated Compose Resources package.
+```
+
+</details>
 
 ```kotlin
 @Composable
 fun CafeShelf() {
-    val files = remember { listOf("burger.png", "coffee.png", "salad.png", "tea.png") }
-    val loader = rememberCoilFrameLoader { Res.readBytes("files/studio/$it") }
+    val menu = remember {
+        listOf("Burger" to "burger.png", "Espresso" to "coffee.png",
+               "Garden salad" to "salad.png", "Milk tea" to "tea.png")
+    }
+    val loader = rememberCoilFrameLoader { key -> Res.readBytes("files/menu/$key") }
     val engine = rememberLytorbitFrameEngine(loader)
-    Lytorbit3DCarousel(itemCount = files.size) { index ->
-        val file = files[index]
+
+    Lytorbit3DCarousel(itemCount = menu.size) { index ->
+        val (label, file) = menu[index]
         val media = remember(file) { ProductMediaSource.DrawableResource(file) }
-        LytorbitProductImage(media, file.substringBefore('.'), engine = engine)
-    }
-}
-```
-
-### 2. Spin one product from HTTPS frames
-
-Supply a nonempty sequence ordered by rotation angle, starting at the front. This is the 18-frame set used by the sample. Set the speed to `0.0` for drag only. The default viewer uses Coil 3.
-
-```kotlin
-@Composable
-fun MugViewer() {
-    val media = remember {
-        val base = "https://raw.githubusercontent.com/ahmettasdemirusa/spin360/" +
-            "047906f3f4be745162dbf531f319d7f34284218e/demo/frames/forest"
-        ProductMediaSource.ImageUrls(List(18) { "$base/${(it * 2).toString().padStart(2, '0')}.webp" })
-    }
-    Lytorbit360Turntable(media, "Forest stoneware mug", autoRotateDegreesPerSecond = 24.0)
-}
-```
-
-### 3. Switch to bundled frames, a local file sequence, or a sprite sheet
-
-Copy the [sample media](sample/composeApp/src/commonMain/composeResources/files/studio) to the same `files/studio/` directory. This viewer accepts either all 18 frame names or one 3 × 6 atlas. The atlas is read from left to right across each row. For a partly filled final row, pass the number of populated cells as `totalFrames`.
-
-```kotlin
-@Composable
-fun OfflineMug(useSheet: Boolean) {
-    val loader = rememberCoilFrameLoader { Res.readBytes("files/studio/$it") }
-    val media = remember(useSheet) {
-        if (useSheet) {
-            ProductMediaSource.SpriteSheet(ImageSource.Resource("mug_sheet.webp"), rows = 3, cols = 6)
-        } else {
-            ProductMediaSource.DrawableResource(List(18) { "mug_${it.toString().padStart(2, '0')}.webp" })
+        Column {
+            LytorbitProductImage(media, contentDescription = null, engine = engine)
+            BasicText(label)
         }
+    }
+}
+```
+
+Each card gets its own image. Sharing the engine across the shelf limits concurrent decodes across all cards. The visible label names the product for accessibility.
+
+## Image sources
+
+Choose the source that matches where your catalog already lives. Each of these values can be passed to `Lytorbit360Turntable(media = …)`.
+
+| Your catalog contains | Use |
+| --- | --- |
+| Ordered HTTPS image URLs | `ProductMediaSource.ImageUrls(urls)` |
+| Files downloaded to app-readable paths on Android, iOS, or desktop | `ProductMediaSource.LocalFiles(paths)` |
+| Keys for packaged app assets | `ProductMediaSource.DrawableResource(keys)` with a bundle resolver |
+| Encoded PNG, JPEG, or WebP bytes from a database or file picker | `ProductMediaSource.RawBytes(bytes)` for one image or `RawBytes(frames)` for a sequence |
+| Several views in one grid image | `ProductMediaSource.SpriteSheet(source, rows, cols, totalFrames)` |
+
+**Bundled turntable.** Copy the sample’s `mug_sheet.webp` to `src/commonMain/composeResources/files/catalog/`. This viewer can show all 18 angles offline.
+
+```kotlin
+@Composable
+fun OfflineMug() {
+    val loader = rememberCoilFrameLoader { key -> Res.readBytes("files/catalog/$key") }
+    val media = remember {
+        ProductMediaSource.SpriteSheet(
+            source = ImageSource.Resource("mug_sheet.webp"),
+            rows = 3,
+            cols = 6,
+        )
     }
     Lytorbit360Turntable(media, "Forest stoneware mug", engine = rememberLytorbitFrameEngine(loader))
 }
 ```
 
-For files already downloaded to an app-readable directory on Android, iOS or desktop, pass `ProductMediaSource.LocalFiles(orderedPaths)` to the same viewer. A remote atlas uses `ImageSource.Url(sheetUrl)`. For database or user-selected files, pass encoded image bytes with `ProductMediaSource.RawBytes(frames)`. Keep those byte arrays unchanged while the viewer uses them.
+Cells are read **left to right, then top to bottom**. If the last row is partly empty, set `totalFrames` to the number of populated cells. For a CDN-hosted sheet, use `ImageSource.Url(sheetUrl)` with the default loader. For separate bundled images, pass the ordered list of asset keys to `DrawableResource` and reuse the bundle resolver above.
 
-### 4. Tilt a single image
-
-The turntable automatically switches to parallax when the source has exactly one frame. With the sample's `coffee.png` bundled, this works offline. A dedicated promo screen can also call `Lytorbit25DCard` directly.
+**Single-photo promotion.** If your screen always shows one photo, use the dedicated parallax card. Drag works on desktop as well as touchscreens. Device tilt depends on sensor availability and, on some browsers, permission requested by the host app.
 
 ```kotlin
 @Composable
-fun CoffeePromo() {
-    val media = remember { ProductMediaSource.DrawableResource("coffee.png") }
-    val loader = rememberCoilFrameLoader { Res.readBytes("files/studio/$it") }
-    Lytorbit360Turntable(media, "House espresso", engine = rememberLytorbitFrameEngine(loader))
+fun PromoCard(title: String, photo: ByteArray) {
+    val media = remember(photo) { ProductMediaSource.RawBytes(photo) }
+    Lytorbit25DCard(media = media, contentDescription = title)
 }
 ```
 
-### 5. Bring an authenticated image loader
+Supply encoded image bytes and keep each array unchanged while it is displayed.
 
-Implement `LytorbitImageLoader<Painter>` to own transport or decoding. Here the app supplies a suspending `readPrivateAsset` function that fetches a known catalog key from its own service with its session's Authorization header. Have that function bound the encoded response size and propagate cancellation. The adapter delegates viewport sizing, the decoded-byte budget, and sprite slicing to Coil. Public URLs and other sources still use their usual loader.
+## Viewer controls
+
+| What you want | Public API |
+| --- | --- |
+| Start on a particular side | `rememberLytorbitRotationState(initialDegrees = 90.0)`, passed as `state` |
+| Jump to the front from a button | Call `state.rotateTo(0.0)` in its click handler. Read `state.degrees` for the current angle. |
+| Pause or reverse auto-rotation | Pass `0.0` to pause. A negative `autoRotateDegreesPerSecond` reverses direction. |
+| Show loading or unavailable content | Supply the viewer’s `placeholder` slot. If another angle is already cached, the viewer can keep that angle visible. |
+| Label a detail as it rotates into view | Use the `annotation` slot with `LytorbitHotspot`. It follows the angle of the image actually on screen. |
+
+<details>
+<summary><strong>📍 Add a hotspot to a product detail</strong></summary>
 
 ```kotlin
 @Composable
-fun PrivateMug(readPrivateAsset: suspend (String) -> ByteArray) {
-    val coil = rememberCoilFrameLoader()
-    val loader = remember(coil, readPrivateAsset) {
-        LytorbitImageLoader<Painter> { request ->
-            val source = request.frame.source
-            if (source is ImageSource.Resource && source.key.startsWith("private/")) {
-                val bytes = readPrivateAsset(source.key.removePrefix("private/"))
-                val frame = request.frame.copy(source = ImageSource.Bytes(bytes))
-                coil.load(request.copy(frame = frame))
-            } else {
-                coil.load(request)
+fun AnnotatedMug(media: ProductMediaSource) {
+    Lytorbit360Turntable(
+        media = media,
+        contentDescription = "Stoneware mug",
+        placeholder = { frame ->
+            BasicText(if (frame is FrameState.Unavailable) "Photo unavailable" else "Loading mug…")
+        },
+        annotation = { angle ->
+            LytorbitHotspot(azimuthDegrees = 90.0, displayedDegrees = angle, heightFraction = 0.5f) {
+                BasicText("Glazed handle")
             }
-        }
-    }
-    val media = remember {
-        ProductMediaSource.DrawableResource(List(18) { "private/mug-$it" })
-    }
-    Lytorbit360Turntable(media, "Members' edition mug", engine = rememberLytorbitFrameEngine(loader))
+        },
+    )
 }
 ```
 
-A fully custom decoder receives the viewport, byte limit and optional sprite cell in `FrameRequest`. Use `planDecode` after reading the encoded dimensions, then return a `DecodedFrame` with the actual retained byte count. For angle-aware overlays, `Lytorbit360Turntable(annotation = …)` supplies the angle of the **displayed** frame even during partial loading.
+Set the azimuth to the angle where the detail faces the camera. Height runs from `0f` at the top to `1f` at the bottom of the fitted image. The hotspot hides when the detail rotates to the back.
 
-### Android XML
+</details>
+
+<details>
+<summary><strong>🔑 Use private media or your own image loader</strong></summary>
+
+For an authenticated catalog, keep credentials in your app’s existing image client. This example lets the host fetch encoded bytes for an asset key, then lets Coil decode them at the requested size. The callback runs when the viewer requests the asset.
+
+```kotlin
+@Composable
+fun PrivateProduct(keys: List<String>, readAsset: suspend (String) -> ByteArray) {
+    if (keys.isEmpty()) return
+    val media = remember(keys) { ProductMediaSource.DrawableResource(keys) }
+    val loader = rememberCoilFrameLoader { key -> readAsset(key) }
+    Lytorbit360Turntable(media, "Product preview", engine = rememberLytorbitFrameEngine(loader))
+}
+```
+
+If your app already decodes images, inject its suspend function directly:
+
+```kotlin
+@Composable
+fun CustomViewer(media: ProductMediaSource, decode: suspend (FrameRequest) -> DecodedFrame<Painter>) {
+    val loader = remember(decode) { LytorbitImageLoader<Painter> { request -> decode(request) } }
+    Lytorbit360Turntable(media, "Product preview", engine = rememberLytorbitFrameEngine(loader))
+}
+```
+
+The decoder receives the selected frame, optional sprite cell, viewport size, and byte limit. Return the decoded painter and its retained byte count. Bound allocations before decoding and let cancellation propagate when the viewer leaves the screen.
+
+</details>
+
+<details>
+<summary><strong>📦 Tune memory on a kiosk or a dense catalog screen</strong></summary>
+
+The first frame and key angles load first. The engine then fills a window around the selected angle. By default each collection caches up to **12 frames or 16 MiB**, each decoded frame is limited to **4 MiB**, and each engine permits **3 concurrent decodes**. Several visible viewers can each own a cache, even when they share one engine.
+
+```kotlin
+@Composable
+fun KioskViewer(media: ProductMediaSource) {
+    val engine = rememberLytorbitFrameEngine(config = FrameEngineConfig(
+        cacheBytes = 8L * 1024 * 1024,
+        maxFrameBytes = 2L * 1024 * 1024,
+        maxCachedFrames = 6,
+        parallelism = 2,
+    ))
+    Lytorbit360Turntable(media, "Product preview", engine = engine)
+}
+```
+
+For a sprite sheet, the backing atlas must fit the frame budget. Individual frames are a better fit when a large atlas would need so much downsampling that fine details disappear.
+
+</details>
+
+## Android XML
+
+Use the `lytorbit-android-xml` artifact with the same group and version as the Compose preview. Add the view to a layout:
 
 ```xml
 <io.github.muhamadsyafii.lytorbit.xml.LytorbitProductView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/product"
+    android:id="@+id/productViewer"
     android:layout_width="match_parent"
     android:layout_height="280dp"
     android:contentDescription="@string/product_name" />
 ```
 
-After inflation, call `binding.product.showTurntable(media)` or `binding.product.showCarousel(products)`. You can set `binding.product.imageLoader` and `binding.product.autoRotateDegreesPerSecond` from the host.
+With View Binding enabled, bind the ordered product URLs after inflation:
 
-## How a frame reaches the screen
+```kotlin
+binding.productViewer.apply {
+    autoRotateDegreesPerSecond = 18.0
+    showTurntable(ProductMediaSource.ImageUrls(frameUrls))
+}
+```
 
-| Layer | Responsibility |
-| --- | --- |
-| `:core:domain` and `:core:utils` | Public media contracts, carousel and gesture math, decode planning, frame ordering. Published transitively as `lytorbit-domain` and `lytorbit-utils` |
-| `:lytorbit-core` | Frame selection and streaming, shared decode permits, and an LRU cache per collection |
-| `:lytorbit-compose` | Carousel, turntable, tilt, hotspots, lifecycle-aware state, Coil adapter and platform motion support |
-| `:lytorbit-android-xml` | Android View interop for the Compose components |
-| `:sample` and `build-logic` | Shared showcase with platform entry points, and conventions for targets and publication |
+Use `showCarousel(products)` for a shelf. You can supply a custom `imageLoader` on the same view.
 
-The engine starts with frame zero, prioritizes key angles, then preloads a window around the selected angle. If a frame fails, it can display the nearest cached angle. Cancelling the collection releases that session's cache and pending work. The defaults are a 16 MiB cache per collection, up to 12 cached frames, 4 MiB per decoded frame, and three simultaneous decodes per engine. Configure these with `FrameEngineConfig` when hosting several viewers on a small device. The sample shares one engine to cap concurrent work across cards.
+## License and credits
 
-## Run the sample and contribute
-
-| Task | Command |
-| --- | --- |
-| Build the Android sample APK | `./gradlew :sample:androidApp:assembleDebug` |
-| Run the desktop showcase | `./gradlew :sample:desktopApp:run` |
-| Run the Web/Wasm showcase | `./gradlew :sample:webApp:wasmJsBrowserDevelopmentRun` |
-| Run the core and viewer JVM tests | `./gradlew :lytorbit-core:jvmTest :lytorbit-compose:jvmTest` |
-| Install the library in your local Maven repository | `./gradlew publishToMavenLocal` |
-
-The iOS sample opens in [Xcode](sample/iosApp/iosApp.xcodeproj) on macOS. To contribute, branch from the latest `main`, run the relevant tests, and include the target and reproduction steps for viewer changes.
-
-## Publishing a release
-
-Local publication uses the development version from `gradle.properties` and requires no Central credentials. For a public release, the maintainer verifies the `io.github.muhamadsyafii` namespace in Central Portal and distributes the signing public key. Configure the repository secrets listed below.
-
-| GitHub secret | Value |
-| --- | --- |
-| `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` | Central Portal user-token username and password |
-| `SIGNING_IN_MEMORY_KEY`, `SIGNING_IN_MEMORY_KEY_PASSWORD` | ASCII-armored private signing key and its passphrase |
-
-Publishing a GitHub Release tagged `vX.Y.Z` triggers the [release workflow](.github/workflows/publish.yml). It runs the JVM tests on macOS, sets the Maven version to `X.Y.Z`, signs the publications, and submits them to Central Portal. Use a macOS host with Xcode for the full Apple release. See the [Central Portal publishing guide](https://vanniktech.github.io/gradle-maven-publish-plugin/central/) and [JitPack multi-module guide](https://docs.jitpack.io/building/#multi-module-projects).
-
-## License
-
-Copyright © 2026 Muhamad Syafii. Lytorbit is distributed under the [Apache License 2.0](LICENSE). Third-party sample images retain their [original licenses and credits](sample/composeApp/src/commonMain/composeResources/files/studio/ASSET-NOTICES.txt).
+Lytorbit is developed by **Muhamad Syafii** and distributed under the [Apache License 2.0](LICENSE). The café illustrations and rotating mug preview use the [sample artwork and its original credits](sample/composeApp/src/commonMain/composeResources/files/studio/ASSET-NOTICES.txt).

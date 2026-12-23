@@ -15,6 +15,7 @@ import androidx.compose.ui.window.application
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
+        icon = lytorbitAppIcon(),
         title = "Lytorbit · Sample studio",
         state = rememberWindowState(width = 1100.dp, height = 740.dp),
     ) {
