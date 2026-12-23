@@ -1,6 +1,12 @@
-rootProject.name = "Lytorbit"
+/*
+ * Created by Muhamad Syafii
+ * 23/12/2026 - muhamadsyafii4@gmail.com
+ * Copyright (c) 2026.
+ * All Rights Reserved
+ */
 
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             mavenContent {
@@ -12,6 +18,10 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+}
+
+plugins {
+    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
 dependencyResolutionManagement {
@@ -27,11 +37,8 @@ dependencyResolutionManagement {
     }
 }
 
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-}
-
-include(":androidApp")
-include(":desktopApp")
-include(":shared")
-include(":webApp")
+rootProject.name = "Lytorbit"
+include(":core:domain", ":core:utils", ":core:data")
+include(":lytorbit-core", ":lytorbit-compose")
+project(":lytorbit-compose").projectDir = file("ui/compose")
+include(":sample:composeApp", ":sample:androidApp", ":sample:desktopApp", ":sample:webApp")

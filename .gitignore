@@ -22,6 +22,11 @@ node_modules/
 *[Bb][Ll][Uu][Ee][Pp][Rr][Ii][Nn][Tt]*.[Mm][Dd]
 *[Aa][Nn][Aa][Ll][Yy][Ss][Ii][Ss]*.[Mm][Dd]
 *[Aa][Nn][Aa][Ll][Ii][Ss][Aa]*.[Mm][Dd]
+*[Ii][Nn][Tt][Ee][Rr][Nn][Aa][Ll]*.[Mm][Dd]
 docs/internal/
 docs/analysis/
 docs/notes/
+docs/planning/
+
+# Desktop IDE output
+/sample/desktopApp/bin/

@@ -1,40 +1,51 @@
-This is a Kotlin Multiplatform project targeting Android, iOS, Web, Desktop (JVM).
+# Lytorbit
 
-* [/iosApp](./iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
+Lytorbit is a client-side Kotlin Multiplatform product showcase library for Android, iOS, Desktop (JVM), and Web/Wasm.
+
+The project currently contains the library foundation and the KMP Wizard sample.
+
+| Module | Role |
+| --- | --- |
+| `:lytorbit-core` | Public core library, backed by `:core:domain`, `:core:utils`, and `:core:data` |
+| `:lytorbit-compose` | Compose Multiplatform library under `ui/compose` |
+| `:sample:composeApp` | Shared sample UI and tests |
+| `build-logic/convention` | Gradle conventions for platform targets, Compose, Android apps, and publishing |
+
+* [/sample/iosApp](./sample/iosApp/iosApp) contains an iOS application. Even if you’re sharing your UI with Compose Multiplatform,
   you need this entry point for your iOS app. This is also where you should add SwiftUI code for your project.
 
-* [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
+* [/sample/composeApp](./sample/composeApp/src) is for code that will be shared across your Compose Multiplatform applications.
   It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
+  - [commonMain](./sample/composeApp/src/commonMain/kotlin) is for code that’s common for all targets.
   - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
     For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
+    the [iosMain](./sample/composeApp/src/iosMain/kotlin) folder would be the right place for such calls.
+    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./sample/composeApp/src/jvmMain/kotlin)
     folder is the appropriate location.
 
 ### Running the apps
 
 Use the run configurations provided by the run widget in your IDE's toolbar. You can also use these commands and options:
 
-- Android app: `./gradlew :androidApp:assembleDebug`
+- Android app: `./gradlew :sample:androidApp:assembleDebug`
 - Desktop app:
-  - Hot reload: `./gradlew :desktopApp:hotRun --auto`
-  - Standard run: `./gradlew :desktopApp:run`
+  - Hot reload: `./gradlew :sample:desktopApp:hotRun --auto`
+  - Standard run: `./gradlew :sample:desktopApp:run`
 - Web app:
-  - Wasm target (faster, modern browsers): `./gradlew :webApp:wasmJsBrowserDevelopmentRun`
-  - JS target (slower, supports older browsers): `./gradlew :webApp:jsBrowserDevelopmentRun`
-- iOS app: open the [/iosApp](./iosApp) directory in Xcode and run it from there.
+  - Wasm target (faster, modern browsers): `./gradlew :sample:webApp:wasmJsBrowserDevelopmentRun`
+  - JS target (slower, supports older browsers): `./gradlew :sample:webApp:jsBrowserDevelopmentRun`
+- iOS app: open the [/sample/iosApp](./sample/iosApp) directory in Xcode and run it from there.
 
 ### Running tests
 
 Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 
-- Android tests: `./gradlew :shared:testAndroidHostTest`
-- Desktop tests: `./gradlew :shared:jvmTest`
+- Android tests: `./gradlew :sample:composeApp:testAndroidHostTest`
+- Desktop tests: `./gradlew :sample:composeApp:jvmTest`
 - Web tests:
-  - Wasm target: `./gradlew :shared:wasmJsTest`
-  - JS target: `./gradlew :shared:jsTest`
-- iOS tests: `./gradlew :shared:iosSimulatorArm64Test`
+  - Wasm target: `./gradlew :sample:composeApp:wasmJsTest`
+  - JS target: `./gradlew :sample:composeApp:jsTest`
+- iOS tests: `./gradlew :sample:composeApp:iosSimulatorArm64Test`
 
 ---
 
