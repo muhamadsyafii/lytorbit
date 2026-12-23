@@ -1,0 +1,10 @@
+jdk:
+  - openjdk21
+before_install:
+  - sdkmanager "platforms;android-37.0" "build-tools;36.1.0"
+install:
+  - >-
+    ./gradlew publishKotlinMultiplatformPublicationToMavenLocal
+    publishAndroidPublicationToMavenLocal publishJvmPublicationToMavenLocal
+    :lytorbit-android-xml:publishToMavenLocal
+    -PGROUP="$GROUP.$ARTIFACT" -PVERSION_NAME="$VERSION" --max-workers=2
