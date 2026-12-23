@@ -1,0 +1,27 @@
+*.iml
+.kotlin
+.gradle
+**/build/
+xcuserdata
+!src/**/build/
+local.properties
+.idea
+.DS_Store
+captures
+.externalNativeBuild
+.cxx
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+!*.xcworkspace/contents.xcworkspacedata
+**/xcshareddata/WorkspaceSettings.xcsettings
+node_modules/
+
+# Internal analysis, blueprints and planning notes
+*[Bb][Ll][Uu][Ee][Pp][Rr][Ii][Nn][Tt]*.[Mm][Dd]
+*[Aa][Nn][Aa][Ll][Yy][Ss][Ii][Ss]*.[Mm][Dd]
+*[Aa][Nn][Aa][Ll][Ii][Ss][Aa]*.[Mm][Dd]
+docs/internal/
+docs/analysis/
+docs/notes/
