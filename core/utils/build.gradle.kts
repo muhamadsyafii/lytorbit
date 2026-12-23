@@ -9,3 +9,7 @@ plugins {
     id("lytorbit.kmp-library")
     id("lytorbit.publishing")
 }
+
+kotlin {
+    sourceSets.commonMain.dependencies { api(project(":core:domain")) }
+}
